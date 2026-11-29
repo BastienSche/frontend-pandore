@@ -1,0 +1,123 @@
+/* Kloud — le nuage est fait de son. Un seul univers, sombre et chaud : noir brûlé, crème, ambre et braise. */
+:root {
+  /* Trois hauteurs de contrôle, pas une de plus : pastille 34, barre d'outils 40, action principale et champ de formulaire 48. */
+  --h-puce: 34px;
+  --h-outil: 40px;
+  --h-action: 48px;
+  --t-outil: 0.92rem;
+  --nuit: #0c0907; /* fond : noir chaud */
+  --encre: #17110c; /* surfaces */
+  --encre-2: #241b13; /* surfaces relevées */
+  --trait: rgba(255, 232, 205, 0.14);
+  --os: #f7efe2; /* crème : texte, anneaux */
+  --brume: #b4a594; /* texte secondaire */
+  --ambre: #ffb23e; /* bord gauche des anneaux */
+  --braise: #f0372b; /* bord droit des anneaux */
+  --accent: #ff6a2b; /* ce qui s'achète, ce qui est à toi */
+  --f-display: 'Unbounded', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+  --f-text: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  --f-mono: 'DM Mono', ui-monospace, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --gut-l: max(16px, 4vw, env(safe-area-inset-left, 0px));
+  --gut-r: max(16px, 4vw, env(safe-area-inset-right, 0px));
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--nuit); color: var(--os); font-family: var(--f-text); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 2px solid var(--ambre); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-family: var(--f-display); font-weight: 600; letter-spacing: -0.035em; line-height: 1; text-wrap: balance; }
+h2 { font-size: clamp(1.9rem, 4.6vw, 3.6rem); }
+code { font-family: var(--f-mono); font-size: 0.9em; color: var(--ambre); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mono { font-family: var(--f-mono); font-size: 0.76rem; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brume); }
+.wrap { max-width: 1240px; margin-inline: auto; padding-left: var(--gut-l); padding-right: var(--gut-r); }
+.vide { color: var(--brume); padding-block: 28px; }
+
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 0.55em; height: var(--h-action); padding: 0 22px; border-radius: 999px; font-weight: 600; font-size: 0.95rem; white-space: nowrap; transition: transform 0.35s var(--ease), background 0.25s, border-color 0.25s; }
+.pill:hover { transform: translateY(-2px); }
+.pill.plein { background: var(--os); color: var(--nuit); }
+.pill.fil { border: 1px solid rgba(var(--os-rgb), 0.32); }
+.pill.fil:hover { border-color: var(--os); }
+.pill.accent { background: var(--accent); color: var(--sur-accent); }
+.pill svg { width: 14px; height: 14px; flex: none; }
+
+/* ---------- navigation ---------- */
+.nav { position: fixed; z-index: 30; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 12px); padding-left: var(--gut-l); padding-right: var(--gut-r); pointer-events: none; }
+.nav-in { pointer-events: auto; max-width: 1240px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; padding: 0 8px 0 22px; border-radius: 999px; background: rgba(var(--encre-rgb), 0.62); border: 1px solid var(--trait); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.logo { display: flex; align-items: center; gap: 10px; color: var(--os); }
+.logo-kloud { height: 19px; width: auto; display: block; transition: color 0.3s; }
+.logo:hover .logo-kloud { color: var(--accent); }
+.nav-links { display: flex; gap: 28px; font-size: 0.92rem; color: var(--brume); }
+.nav-links a:hover, .nav-links a.active { color: var(--os); }
+.nav-cta { display: flex; align-items: center; gap: 6px; font-size: 0.92rem; }
+.nav-cta .txt { padding: 0 14px; color: var(--brume); }
+.nav-cta .txt:hover { color: var(--os); }
+.nav-cta .pill { height: var(--h-outil); padding: 0 18px; font-size: 0.88rem; }
+@media (max-width: 860px) { .nav-links, .nav-cta .txt { display: none; } }
+
+/* ---------- cartes ---------- */
+.titre { width: 214px; flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; min-width: 0; }
+.pochette { position: relative; display: block; aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: var(--encre-2); }
+.pochette img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
+.titre:hover .pochette img { transform: scale(1.06); }
+.titre.fantome .pochette { animation: pouls 1.6s ease-in-out infinite; }
+.jouer { position: absolute; right: 10px; bottom: 10px; width: 44px; height: 44px; border-radius: 50%; background: var(--os); color: var(--nuit); display: grid; place-items: center; transition: transform 0.3s var(--ease); }
+.jouer:hover { transform: scale(1.1); }
+.jouer svg { width: 15px; height: 15px; }
+.jouer[aria-pressed='true'] { background: var(--accent); }
+.jouer.mini { position: static; width: 34px; height: 34px; }
+.jouer.mini svg { width: 12px; height: 12px; }
+.titre h3 { font-size: 1rem; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.titre .qui { color: var(--brume); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.titre a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.titre .bas { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 0.74rem; color: var(--brume); min-width: 0; }
+.titre .bas span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* Carte étroite : si le genre n'a plus la place d'être lisible, le prix passe seul (le genre est sur la fiche). */
+.titre .bas { container-type: inline-size; }
+@container (max-width: 150px) { .titre .bas span:first-child { display: none; } .titre .bas { justify-content: flex-end; } }
+.titre .bas .prix { flex: none; white-space: nowrap; } /* le prix reste entier ; c'est le genre qui se raccourcit */
+.prix { font-family: var(--f-mono); font-size: 0.74rem; color: var(--accent); border: 1px solid rgba(var(--accent-rgb), 0.4); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); gap: 30px 22px; }
+.grille .titre { width: auto; }
+.artistes { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 30px 18px; }
+.artiste { display: grid; justify-items: center; gap: 8px; text-align: center; min-width: 0; }
+.artiste img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 1px solid var(--trait); transition: transform 0.6s var(--ease); }
+.artiste:hover img { transform: scale(1.05); }
+.artiste b { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes pouls { 50% { opacity: 0.35; } }
+
+/* ---------- pied ---------- */
+.pied { border-top: 1px solid var(--trait); padding-block: clamp(48px, 7vw, 90px) 130px; }
+.symbole { display: block; width: min(100%, 880px); height: auto; margin: 0 auto clamp(30px, 5vw, 60px); }
+.liens { display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 0.92rem; color: var(--brume); }
+.liens a:hover { color: var(--os); }
+.fin { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 30px; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--trait); }
+
+/* ---------- lecteur ---------- */
+.dock { position: fixed; z-index: 40; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
+.dock-in { pointer-events: auto; max-width: 720px; margin-inline: auto; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 10px 12px; border-radius: 22px; background: rgba(var(--encre2-rgb), 0.82); border: 1px solid rgba(var(--clair-rgb), 0.2); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.85); }
+.dock img { width: 44px; height: 44px; border-radius: 11px; object-fit: cover; }
+.d-txt { min-width: 0; display: grid; gap: 6px; }
+.d-nom { display: flex; gap: 10px; align-items: baseline; min-width: 0; font-size: 0.92rem; }
+.d-nom b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-nom span { color: var(--brume); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-ctrl { display: flex; gap: 4px; align-items: center; }
+.d-ctrl button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.d-ctrl button:disabled { opacity: 0.3; cursor: default; }
+.d-ctrl svg { width: 15px; height: 15px; }
+.d-ctrl .gros { background: var(--os); color: var(--nuit); }
+.dock .pill { height: var(--h-outil); padding: 0 16px; font-size: 0.84rem; }
+@media (max-width: 600px) { .dock-in { grid-template-columns: 44px minmax(0, 1fr) auto; } .dock .pill, .d-nom span { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .titre.fantome .pochette { animation: none; }
+}
+
+.bascule-mode { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--os); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+
