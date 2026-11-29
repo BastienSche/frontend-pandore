@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { PlayerProvider } from './audio/Player.jsx';
 import Ambient from './components/Ambient.jsx';
 import Dock from './components/Dock.jsx';
@@ -115,6 +115,8 @@ export default function App() {
               <Route path="/album/:albumId" element={<Album />} />
               <Route path="/artist/:artistId" element={<Artist />} />
               <Route path="/concours" element={<Contest />} />
+              {/* Anciens liens partagés (ancien front) : la page du concours en cours. */}
+              <Route path="/concours/:contestId" element={<Navigate to="/concours" replace />} />
               <Route path="/concours-fans" element={<FanContest />} />
 
               <Route path="/login" element={<Login />} />

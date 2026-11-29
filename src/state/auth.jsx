@@ -58,8 +58,10 @@ export function AuthProvider({ children }) {
     setToken('');
     setUser(null);
   }, []);
-  const withToken = useCallback(async (token) => {
-    setToken(token);
+  // Retour de Google : le jeton court et celui qui le renouvelle (sinon la session tomberait au bout d'un quart d'heure,
+  // ou garderait le jeton de renouvellement d'un ancien compte).
+  const withToken = useCallback(async (token, refreshToken) => {
+    setToken(token, refreshToken || '');
     await refresh();
   }, [refresh]);
 

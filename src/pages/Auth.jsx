@@ -191,7 +191,9 @@ export function AuthCallback() {
       navigate('/login', { replace: true });
       return;
     }
-    withToken(token).then(() => navigate(takePath(), { replace: true }));
+    withToken(token, params.get('refresh_token'))
+      .then(() => navigate(takePath(), { replace: true }))
+      .catch(() => (toast.fail('Connexion Google impossible, réessaie'), navigate('/login', { replace: true })));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return <main className="page wrap"><p className="vide">Connexion en cours…</p></main>;
