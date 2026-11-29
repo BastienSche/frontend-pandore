@@ -72,7 +72,7 @@ export function Login() {
         <button type="submit" className="pill plein large" disabled={busy}>Se connecter</button>
         <Link className="lien-discret" to="/forgot-password">Mot de passe oublié ?</Link>
       </form>
-      {google && <button type="button" className="pill fil large" onClick={withGoogle}>Continuer avec Google (démo)</button>}
+      {google && <button type="button" className="pill fil large" onClick={withGoogle}>Continuer avec Google{REAL ? '' : ' (démo)'}</button>}
       {!REAL && <div className="demo">
         <p className="mono">Comptes de démonstration</p>
         {DEMO_ACCOUNTS.map((a) => (
