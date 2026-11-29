@@ -1,0 +1,143 @@
+/* Découvrir en vue « ciel » : la scène 3D occupe l'écran, l'interface flotte par-dessus. */
+.ciel { --dock: 0px; position: relative; z-index: 1; height: 100svh; min-height: 540px; overflow: hidden; background: radial-gradient(ellipse 62% 54% at 52% 56%, rgba(var(--accent-rgb), 0.13), transparent 72%), radial-gradient(ellipse 46% 40% at 16% 26%, rgba(var(--ambre-rgb), 0.06), transparent 70%), var(--nuit); }
+.ciel.avec-dock { --dock: 96px; }
+.ciel-scene { position: absolute; inset: 0; }
+.ciel-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ciel-scene[data-vise] canvas { cursor: pointer; }
+.ciel-scene[data-saisi] canvas { cursor: grabbing; }
+
+/* ---------- en haut : titre, recherche, onglets, filtres ---------- */
+.ciel-haut { position: absolute; z-index: 3; inset: 0 0 auto; display: grid; gap: 14px; padding: calc(env(safe-area-inset-top, 0px) + 92px) var(--gut-r) 34px var(--gut-l); pointer-events: none; background: linear-gradient(rgba(var(--nuit-rgb), 0.82), rgba(var(--nuit-rgb), 0.45) 55%, rgba(var(--nuit-rgb), 0)); animation: ciel-descend 0.9s var(--ease) backwards 0.1s; }
+.ciel-haut > * { width: 100%; max-width: 1240px; margin-inline: auto; }
+.ciel-haut :is(a, button, input, select, label) { pointer-events: auto; }
+.ciel-tete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.ciel-tete > div { display: grid; gap: 8px; }
+.ciel-tete :is(h1, h2) { font-size: clamp(1.7rem, 3.4vw, 2.9rem); }
+.ciel-tete .champ { margin: 0; height: var(--h-action); width: min(100%, 340px); background: rgba(var(--encre-rgb), 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.ciel-barre { display: flex; align-items: center; gap: 10px 18px; min-width: 0; }
+.ciel-barre .onglets { flex: none; flex-wrap: nowrap; padding: 3px; border-radius: 999px; background: rgba(var(--encre-rgb), 0.62); border: 1px solid var(--trait); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.ciel-barre .onglets button { height: calc(var(--h-outil) - 8px); padding: 0 14px; } /* bouton + 3 px de marge + 1 px de bord = 40 */
+.ciel-barre .puces button { height: var(--h-outil); }
+.ciel-barre .puces { flex: 1; min-width: 0; margin: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-right: 44px; pointer-events: auto; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+.ciel-barre .puces::-webkit-scrollbar { display: none; }
+.ciel-barre .puces button { flex: none; background: rgba(var(--encre-rgb), 0.6); }
+.ciel-barre .tri-liste { flex: none; margin-left: auto; }
+.ciel-barre .tri-liste { background: rgba(var(--encre-rgb), 0.72); }
+@keyframes ciel-descend { from { opacity: 0; transform: translateY(-18px); } }
+
+/* ---------- à gauche : le rail des formations ---------- */
+.ciel-rail { position: absolute; z-index: 3; left: var(--gut-l); top: 54%; transform: translateY(-50%); display: grid; gap: 4px; padding: 6px; border-radius: 22px; background: rgba(var(--encre-rgb), 0.66); border: 1px solid var(--trait); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: ciel-glisse 0.9s var(--ease) backwards 0.35s; }
+.ciel-rail :is(button, a) { display: grid; justify-items: center; gap: 5px; width: 66px; padding: 10px 2px 8px; border-radius: 16px; color: var(--brume); font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; transition: background 0.3s, color 0.3s; }
+.ciel-rail :is(button, a):hover { color: var(--os); }
+.ciel-rail button[aria-pressed='true'] { background: var(--os); color: var(--nuit); }
+.ciel-rail svg { width: 22px; height: 22px; }
+.ciel-rail hr { width: 60%; margin: 4px auto; border: 0; border-top: 1px solid var(--trait); }
+@keyframes ciel-glisse { from { opacity: 0; translate: -24px 0; } }
+
+/* Le même rail en vue liste : fixé à gauche, la liste se décale pour ne pas passer dessous. */
+.decouvrir-liste { --dock: 0px; }
+.decouvrir-liste.avec-dock { --dock: 96px; }
+.ciel-rail.rail-liste { position: fixed; z-index: 20; }
+/* Arrivée depuis le tunnel : la page se pose en douceur pendant la pause de défilement. */
+.decouvrir-liste.arrivee > :not(.ciel-rail) { animation: arrivee 1.1s var(--ease) backwards; }
+.decouvrir-liste.arrivee > :nth-child(3) { animation-delay: 0.12s; }
+.decouvrir-liste.arrivee > :nth-child(n + 4) { animation-delay: 0.24s; }
+@keyframes arrivee { from { opacity: 0; transform: translateY(26px); } }
+@media (prefers-reduced-motion: reduce) { .decouvrir-liste.arrivee > * { animation: none; } }
+.decouvrir-liste.avec-rail { padding-left: max(var(--gut-l), calc(var(--gut-l) + 100px - max(0px, (100vw - 1240px) / 2))); }
+
+/* ---------- dans la scène : constellations, étiquette, états ---------- */
+.ciel-marques { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity 0.4s; }
+.ciel-scene[data-mise] .ciel-marques { opacity: 0; }
+.ciel-marques button { position: absolute; left: 0; top: 0; visibility: hidden; display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(var(--nuit-rgb), 0.6); border: 1px solid var(--trait); font-family: var(--f-display); font-weight: 600; font-size: 0.86rem; letter-spacing: -0.02em; white-space: nowrap; pointer-events: auto; will-change: transform; animation: ciel-point 0.6s var(--ease) backwards 0.7s; }
+.ciel-marques button:hover:not(:disabled) { border-color: var(--ambre); }
+.ciel-marques button:disabled { cursor: default; }
+.ciel-marques span { font-family: var(--f-mono); font-weight: 400; font-size: 0.7rem; color: var(--ambre); }
+.ciel-scene[data-mise] .ciel-marques button { pointer-events: none; }
+@keyframes ciel-point { from { opacity: 0; } }
+.ciel-bulle { position: absolute; left: 0; top: 0; z-index: 2; display: flex; align-items: baseline; gap: 10px; max-width: min(420px, 80vw); padding: 8px 14px; border-radius: 14px; background: rgba(var(--nuit-rgb), 0.86); border: 1px solid rgba(var(--clair-rgb), 0.22); font-size: 0.88rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.2s; will-change: transform; }
+.ciel-bulle:empty { display: none; }
+.ciel-bulle b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.ciel-bulle span { color: var(--brume); overflow: hidden; text-overflow: ellipsis; }
+.ciel-bulle i { flex: none; font-style: normal; font-family: var(--f-mono); font-size: 0.72rem; color: var(--accent); }
+.ciel-etat { position: absolute; z-index: 1; inset: 50% 0 auto; text-align: center; color: var(--brume); pointer-events: none; }
+
+/* ---------- en bas : la balade et le mode d'emploi ---------- */
+.ciel-bas { position: absolute; z-index: 3; left: 50%; bottom: calc(26px + var(--dock) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 32px); pointer-events: none; animation: ciel-monte 0.9s var(--ease) backwards 0.5s; }
+.ciel-bas .pill { pointer-events: auto; height: var(--h-action); box-shadow: 0 18px 40px -16px #000; }
+.ciel-bas p { text-align: center; font-size: 0.66rem; transition: opacity 0.8s; text-shadow: 0 0 12px var(--nuit), 0 0 4px var(--nuit); }
+.ciel-bas p.vu { opacity: 0; }
+.ciel-bas .doigt { display: none; }
+@media (hover: none) { .ciel-bas .souris { display: none; } .ciel-bas .doigt { display: inline; } }
+@keyframes ciel-monte { from { opacity: 0; translate: 0 18px; } }
+
+/* ---------- à droite : la fiche de ce qui est au point ----------
+   Un volet compact, centré en hauteur ; il ne défile que si le contenu dépasse (pistes d'un album).
+   L'en-tête et le rail s'effacent pour lui laisser la place. */
+.ciel-fiche { position: absolute; z-index: 4; right: max(var(--gut-r), calc((100vw - 1320px) / 2)); top: calc(50% + 30px - var(--dock) / 2); translate: 0 -50%; width: min(380px, 34vw); max-height: calc(100svh - 120px - var(--dock)); display: flex; flex-direction: column; border-radius: 26px; background: rgba(var(--encre-rgb), 0.86); border: 1px solid rgba(var(--clair-rgb), 0.2); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 40px 90px -40px #000; overflow: hidden; animation: ciel-fiche 0.6s var(--ease) backwards 0.1s; }
+.ciel-fiche-tete { flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 10px 8px 12px; }
+.ciel-fiche-tete .rond { width: 34px; height: 34px; flex: none; }
+.ciel-fiche-tete .mono { font-size: 0.68rem; color: var(--brume); min-width: 4ch; text-align: center; }
+.ciel-page { margin-left: auto; padding: 0 6px; color: var(--brume); font-size: 0.82rem; white-space: nowrap; }
+.ciel-page:hover { color: var(--os); }
+.ciel-fiche-corps { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 12px; padding: 6px 22px 22px; scrollbar-width: thin; }
+.ciel-fiche-corps h2 { font-size: clamp(1.4rem, 2.2vw, 2rem); line-height: 1.05; overflow-wrap: anywhere; }
+.ciel-fiche-corps > .mono { color: var(--brume); font-size: 0.7rem; }
+.ciel-fiche-corps .pistes { margin: 4px 0 0; }
+.volet-actions { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+.volet-actions .pill { flex: 1; min-width: 0; height: 46px; padding: 0 16px; overflow: hidden; text-overflow: ellipsis; }
+.volet-jouer { position: static; flex: none; width: 46px; height: 46px; }
+.volet-jouer svg { width: 16px; height: 16px; }
+.volet-faits { font-family: var(--f-mono); font-size: 0.74rem; color: var(--brume); }
+.volet-credits { font-size: 0.86rem; color: var(--texte-doux); }
+.volet-desc { color: var(--brume); font-size: 0.9rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.volet-note { font-size: 0.78rem; color: var(--brume); padding-top: 12px; border-top: 1px solid var(--trait); }
+.ciel-qui { color: var(--brume); }
+.ciel-qui a { color: var(--os); text-decoration: underline; text-decoration-color: var(--trait); text-underline-offset: 4px; }
+.ciel-qui a:hover { text-decoration-color: var(--os); }
+.ciel-etape { font-family: var(--f-mono); font-size: 0.74rem; color: var(--accent); }
+/* Pochette au point : l'en-tête et le rail lui laissent la place, la fiche prend le relais. */
+.ciel-haut, .ciel-rail { transition: opacity 0.35s, visibility 0s; }
+.ciel-scene[data-mise] ~ .ciel-haut, .ciel-scene[data-mise] ~ .ciel-rail { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.35s, visibility 0s 0.35s; }
+@keyframes ciel-fiche { from { opacity: 0; transform: translateX(34px); } }
+
+/* ---------- écrans étroits : le rail passe en bas, la fiche devient un volet ---------- */
+@media (max-width: 759px) {
+  .ciel-haut { gap: 10px; padding-top: calc(env(safe-area-inset-top, 0px) + 84px); padding-bottom: 26px; }
+  .ciel-tete .mono { display: none; }
+  .ciel-tete :is(h1, h2) { font-size: 1.5rem; }
+  .ciel-tete .champ { height: var(--h-outil); width: 100%; font-size: var(--t-outil); }
+  /* Les onglets seuls sur leur ligne ; dessous, les filtres défilent à côté du tri. */
+  .ciel-barre { flex-wrap: wrap; gap: 10px 8px; }
+  .ciel-barre::before { content: ''; flex-basis: 100%; height: 0; order: 2; margin-top: -10px; }
+  .ciel-barre .onglets { order: 1; }
+  .ciel-barre .puces { flex: 1 1 0; order: 3; padding-right: 30px; }
+  .ciel-barre .tri-liste { order: 4; }
+  .ciel-barre .tri-liste .mono { display: none; }
+  .ciel-barre .tri-liste { padding-left: 6px; }
+  .ciel-barre .tri-liste select { max-width: 150px; }
+  .ciel-rail { left: 50%; top: auto; bottom: calc(18px + var(--dock) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); grid-auto-flow: column; border-radius: 20px; animation-name: ciel-monte; }
+  .ciel-rail :is(button, a) { width: 58px; padding: 8px 2px 6px; font-size: 0.54rem; }
+  .ciel-rail svg { width: 20px; height: 20px; }
+  .ciel-rail hr { display: none; }
+  /* En liste sur téléphone, le rail est en bas : la liste garde de la place pour lui. */
+  .decouvrir-liste.avec-rail { padding-left: var(--gut-l); padding-bottom: calc(110px + var(--dock)); }
+  .ciel-bas { bottom: calc(96px + var(--dock) + env(safe-area-inset-bottom, 0px)); }
+  .ciel-fiche { left: 10px; right: 10px; top: auto; translate: none; bottom: calc(14px + var(--dock) + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 56svh; border-radius: 24px; animation-name: ciel-volet; }
+  .ciel-fiche-corps { padding: 4px 16px 20px; }
+}
+@keyframes ciel-volet { from { opacity: 0; transform: translateY(30px); } }
+
+/* Le ciel occupe tout l'écran : l'annonce du concours (en bas à droite) masquerait des pochettes. */
+body:has(main.ciel) .annonce { display: none; }
+
+/* Le tunnel de fond des pages intérieures se met en veille pendant que le ciel est à l'écran. */
+html[data-ciel] .ambiance { visibility: hidden; }
+/* Le ciel est une page d'un seul écran : ni défilement ni pied de page, la molette sert au zoom. */
+html[data-ciel], html[data-ciel] body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html[data-ciel] .pied { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ciel-haut, .ciel-rail, .ciel-bas, .ciel-fiche, .ciel-marques button { animation: none; }
+}
+
