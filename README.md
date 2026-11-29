@@ -231,8 +231,14 @@ audio et pochettes (adresses directes), aperçus `/og/...` pour les robots, webh
 - Les pochettes de la fin du tunnel ne se chargent qu'à l'approche des artistes.
 - Les pochettes du vrai back pèsent 4 à 6 Mo : le serveur d'essais (`vite.config.js`) les sert réduites
   (`?w=256`, `512`…, cache dans `node_modules/.cache/kloud-covers`), et convertit en JPEG celles en HEIC
-  (photos d'iPhone, illisibles dans Chrome) avec l'outil `sips` du Mac. En production, il faudrait des
-  vignettes côté back.
+  (photos d'iPhone, illisibles dans Chrome) avec l'outil `sips` du Mac.
+- En ligne (image Docker), c'est le nginx du front qui fait ces miniatures : `/miniatures/<128|256|512|1024>/<id>`
+  (`nginx.conf`, module `image_filter`, `nginx-main.conf`). Il va chercher l'originale auprès du back
+  (`backend_dev:8000` pour `dev.*`, `backend:8000` sinon), la recadre au carré en JPEG, et la garde 30 jours
+  en cache (1 Go au plus, perdu à chaque reconstruction de l'image, puis refait à la demande). Une pochette
+  qu'il ne sait pas réduire (HEIC, fichier abîmé, back absent) renvoie vers l'originale. Mesure : 21 Mo →
+  64 Ko, 1,1 s la première fois puis 4 ms. Avant ça, Découvrir téléchargeait 115 Mo de pochettes sur dev.
+  Le même nginx compresse les scripts (gzip : 514 Ko → 161 Ko pour le principal).
 - Sur téléphone (écran tactile ou fenêtre de moins de 760 px, voir `src/lib/device.js`), **pas de WebGL** :
   - l'accueil est `src/pages/HomeLite.jsx` (aussi servi sans WebGL ou quand le mouvement est réduit) :
     logo qui réagit au son, rangées de titres et d'artistes qui défilent au doigt, principes, appel aux artistes ;

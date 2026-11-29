@@ -136,9 +136,12 @@ export const mediaUrl = (url) => (REAL ? remoteUrl(url) : url || '');
  */
 export function imageUrl(url, width = 512) {
   const full = mediaUrl(url);
-  // Le réducteur de pochettes n'existe que sur le serveur d'essais local (vite.config.js).
-  if (!REAL || HOSTED || !full || !/\/api\/files\/covers\/[A-Za-z0-9_-]+$/.test(full) || import.meta.env.VITE_API_URL) return full;
-  return `${full}?w=${width <= 128 ? 128 : width <= 256 ? 256 : width <= 512 ? 512 : 1024}`;
+  // Pochettes réduites : par le serveur d'essais local (vite.config.js, ?w=) ou, en ligne, par le nginx du front
+  // (/miniatures/, voir nginx.conf ; il renvoie vers l'originale s'il ne sait pas la réduire).
+  const id = REAL && full && !import.meta.env.VITE_API_URL ? /\/api\/files\/covers\/([A-Za-z0-9_-]{1,64})$/.exec(full)?.[1] : null;
+  if (!id) return full;
+  const w = width <= 128 ? 128 : width <= 256 ? 256 : width <= 512 ? 512 : 1024;
+  return HOSTED ? `/miniatures/${w}/${id}` : `${full}?w=${w}`;
 }
 
 /**
